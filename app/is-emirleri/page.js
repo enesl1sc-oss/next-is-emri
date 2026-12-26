@@ -5,6 +5,7 @@ import { useState } from 'react';
 export default function IsEmirleri() {
   const [liste, setListe] = useState([]);
   const [urun, setUrun] = useState('');                // kutudaki yazı
+  const [not, setNot] = useState('');                  // yapay zekâ notu
 
   async function getir() {
     const cevap = await fetch('/api/is-emirleri');
@@ -26,6 +27,16 @@ export default function IsEmirleri() {
     getir();
   }
 
+  async function notYaz(urunAdi) {
+    setNot('Yazılıyor...');
+    const cevap = await fetch('/api/not', {
+      method: 'POST',
+      body: JSON.stringify({ urun: urunAdi })
+    });
+    const veri = await cevap.json();
+    setNot(cevap.ok ? veri.not : veri.hata);
+  }
+
   return (
     <div>
       <h1>İş Emirleri</h1>
@@ -36,9 +47,13 @@ export default function IsEmirleri() {
 
       <ul>
         {liste.map((is) => (
-          <li key={is.id}>{is.urun}</li>
+          <li key={is.id}>
+            {is.urun} <button onClick={() => notYaz(is.urun)}>Not yaz</button>
+          </li>
         ))}
       </ul>
+
+      <p>{not}</p>
     </div>
   );
 }
